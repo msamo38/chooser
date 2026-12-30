@@ -1,56 +1,210 @@
+
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finger-Chooser</title>
 <meta name="theme-color" content="#17142e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chooser">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <style>
-/* Layout: ganze Fläche ist Spielfeld, Einstellungen unten in Daumenreichweite */
-:root{color-scheme:dark;--bg:#17142e;--panel:#262150;--ink:#f6f3ff;--muted:#b0aad6;--font:ui-rounded,system-ui,sans-serif}
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font-family:var(--font)}
-#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.overlay{position:fixed;left:0;right:0;pointer-events:none;text-align:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.intro{top:26%;transition:opacity .2s}
-.intro h1{margin:0 0 12px;font-size:clamp(44px,13vw,72px);font-weight:800;line-height:1}
-.intro p{margin:0 auto;max-width:30ch;font-size:18px;font-weight:500;line-height:1.4;color:var(--muted)}
-.intro small{display:block;margin-top:14px;font-size:14px;color:var(--muted)}
-.status{top:calc(env(safe-area-inset-top,0px) + 22px);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
-.dock{bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transition:opacity .2s}
-button{font:inherit;color:var(--ink);border:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.modes{display:flex;gap:4px;padding:4px;background:var(--panel);border-radius:999px;max-width:100%}
-.modes button{background:transparent;padding:12px 14px;border-radius:999px;font-size:15px;font-weight:800}
-.modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.stepper{display:flex;align-items:center;gap:14px;font-size:16px;min-height:44px}
-.stepper button{width:44px;height:44px;border-radius:50%;background:var(--panel);font-size:24px;line-height:1}
-.stepper button:disabled{opacity:.35;cursor:default}
-.stepper output{min-width:9.5em;font-weight:800}
-.playing .intro,.playing .dock{opacity:0}
-.playing .dock button{pointer-events:none}
-@media (max-height:520px){.intro{top:8%}.intro small{display:none}}
+:root{
+  color-scheme:dark;
+  --bg:#17142e;
+  --panel:#262150;
+  --ink:#f6f3ff;
+  --muted:#b0aad6;
+  --font:ui-rounded,system-ui,sans-serif
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:pan-x pan-y;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+}
+
+#stage{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+}
+
+.overlay{
+  position:fixed;
+  left:0;
+  right:0;
+  pointer-events:none;
+  text-align:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+
+.intro{
+  top:26%;
+  transition:opacity .2s;
+}
+
+.intro h1{
+  margin:0 0 12px;
+  font-size:clamp(44px,13vw,72px);
+  font-weight:800;
+  line-height:1;
+}
+
+.intro p{
+  margin:0 auto;
+  max-width:30ch;
+  font-size:18px;
+  font-weight:500;
+  line-height:1.4;
+  color:var(--muted);
+}
+
+.intro small{
+  display:block;
+  margin-top:14px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+.status{
+  top:calc(env(safe-area-inset-top,0px) + 22px);
+  font-size:28px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+
+.dock{
+  bottom:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+  transition:opacity .2s;
+}
+
+button{
+  font:inherit;
+  color:var(--ink);
+  border:0;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+
+button:focus-visible{
+  outline:3px solid var(--ink);
+  outline-offset:2px;
+}
+
+.modes{
+  display:flex;
+  gap:4px;
+  padding:4px;
+  background:var(--panel);
+  border-radius:999px;
+  max-width:100%;
+}
+
+.modes button{
+  background:transparent;
+  padding:12px 14px;
+  border-radius:999px;
+  font-size:15px;
+  font-weight:800;
+}
+
+.modes button[aria-pressed="true"]{
+  background:var(--ink);
+  color:var(--bg);
+}
+
+.stepper{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-size:16px;
+  min-height:44px;
+}
+
+.stepper button{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:var(--panel);
+  font-size:24px;
+  line-height:1;
+}
+
+.stepper button:disabled{
+  opacity:.35;
+  cursor:default;
+}
+
+.stepper output{
+  min-width:9.5em;
+  font-weight:800;
+}
+
+.playing .intro,
+.playing .dock{
+  opacity:0;
+}
+
+.playing .dock button{
+  pointer-events:none;
+}
+
+@media (max-height:520px){
+  .intro{top:8%}
+  .intro small{display:none}
+}
 </style>
 </head>
+
 <body>
+
 <canvas id="stage" aria-label="Spielfeld: Finger auflegen"></canvas>
+
 <div class="overlay intro">
   <h1>Finger drauf!</h1>
   <p>Jede Person legt einen Finger aufs Display und hält still.</p>
   <small id="note">Ein iPhone erkennt bis zu 5 Finger gleichzeitig.</small>
 </div>
+
 <div class="overlay status" id="status" role="status"></div>
+
 <div class="overlay dock">
   <div class="stepper" id="stepper">
     <button type="button" id="minus" aria-label="Weniger">−</button>
     <output id="amount"></output>
     <button type="button" id="plus" aria-label="Mehr">+</button>
   </div>
+
   <div class="modes" role="group" aria-label="Modus">
     <button type="button" data-mode="winner">Gewinner</button>
     <button type="button" data-mode="teams">Teams</button>
@@ -60,27 +214,88 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 <script>
 (() => {
-  const COLORS = ['#ff5d73','#ffc43d','#3ddc97','#3db8ff','#a77bff','#ff8a3d','#f26bd8','#b8e04a','#5ee7e0','#f6f3ff'];
-  const TEAM_COLORS = ['#ff5d73','#3db8ff','#3ddc97','#ffc43d'];
+
+  const COLORS = [
+    '#ff5d73','#ffc43d','#3ddc97','#3db8ff',
+    '#a77bff','#ff8a3d','#f26bd8','#b8e04a',
+    '#5ee7e0','#f6f3ff'
+  ];
+
+  const TEAM_COLORS = [
+    '#ff5d73','#3db8ff','#3ddc97','#ffc43d'
+  ];
+
   const HOLD = 3000, LINGER = 3000;
-  const LIMITS = { winner: [1, 4], teams: [2, 4] };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LIMITS = {
+    winner:[1,4],
+    teams:[2,4]
+  };
+
+  const calm = matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
 
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
   const statusEl = document.getElementById('status');
   const fingers = new Map();
-  let mode = 'winner';
-  const amount = { winner: 1, teams: 2 };
-  let phase = 'idle', startAt = 0, resultAt = 0, resetTimer = 0, mouseId = 0;
 
-  try {
-    const s = JSON.parse(localStorage.getItem('chooser') || '{}');
-    if (['winner','teams','order'].includes(s.mode)) mode = s.mode;
-    for (const k in LIMITS) {
-      if (Number.isInteger(s[k]) && s[k] >= LIMITS[k][0] && s[k] <= LIMITS[k][1]) amount[k] = s[k];
+  let mode = 'winner';
+  const amount = {winner:1,teams:2};
+
+  let phase = 'idle',
+      startAt = 0,
+      resultAt = 0,
+      resetTimer = 0,
+      mouseId = 0;
+
+  // iOS: Zoom-Gesten und Doppeltippen verhindern
+  document.addEventListener('gesturestart', e => {
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('gesturechange', e => {
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('gestureend', e => {
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
     }
-  } catch (e) {}
+  }, {passive:false, capture:true});
+
+  document.addEventListener('dblclick', e => {
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('contextmenu', e => {
+    e.preventDefault();
+  });
+
+  // Einstellungen laden
+  try {
+    const s = JSON.parse(
+      localStorage.getItem('chooser') || '{}'
+    );
+
+    if (['winner','teams','order'].includes(s.mode)) {
+      mode = s.mode;
+    }
+
+    for (const k in LIMITS) {
+      if (
+        Number.isInteger(s[k]) &&
+        s[k] >= LIMITS[k][0] &&
+        s[k] <= LIMITS[k][1]
+      ) {
+        amount[k] = s[k];
+      }
+    }
+  } catch(e) {}
 
   function needed() {
     if (mode === 'winner') return amount.winner + 1;
@@ -89,37 +304,81 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   }
 
   function renderDock() {
-    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.setAttribute(
+        'aria-pressed',
+        b.dataset.mode === mode
+      );
+    });
+
     const step = document.getElementById('stepper');
-    step.style.visibility = mode === 'order' ? 'hidden' : 'visible';
+
+    step.style.visibility =
+      mode === 'order' ? 'hidden' : 'visible';
+
     if (mode !== 'order') {
       const n = amount[mode];
-      document.getElementById('amount').textContent = mode === 'teams' ? n + ' Teams' : n + ' Gewinner';
-      document.getElementById('minus').disabled = n <= LIMITS[mode][0];
-      document.getElementById('plus').disabled = n >= LIMITS[mode][1];
+
+      document.getElementById('amount').textContent =
+        mode === 'teams' ? n + ' Teams' : n + ' Gewinner';
+
+      document.getElementById('minus').disabled =
+        n <= LIMITS[mode][0];
+
+      document.getElementById('plus').disabled =
+        n >= LIMITS[mode][1];
     }
-    try { localStorage.setItem('chooser', JSON.stringify({ mode, ...amount })); } catch (e) {}
+
+    try {
+      localStorage.setItem(
+        'chooser',
+        JSON.stringify({mode,...amount})
+      );
+    } catch(e) {}
   }
 
-  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderDock(); }));
-  for (const [id, d] of [['minus', -1], ['plus', 1]]) {
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      renderDock();
+    });
+  });
+
+  for (const [id,d] of [
+    ['minus',-1],
+    ['plus',1]
+  ]) {
     document.getElementById(id).addEventListener('click', () => {
-      amount[mode] = Math.min(LIMITS[mode][1], Math.max(LIMITS[mode][0], amount[mode] + d));
+      amount[mode] = Math.min(
+        LIMITS[mode][1],
+        Math.max(
+          LIMITS[mode][0],
+          amount[mode] + d
+        )
+      );
+
       renderDock();
     });
   }
 
-  /* Zufall ohne Schieflage */
+  // Zufall ohne Schieflage
   function randInt(n) {
-    const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
-    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    const a = new Uint32Array(1);
+    const lim = Math.floor(4294967296 / n) * n;
+
+    do {
+      crypto.getRandomValues(a);
+    } while (a[0] >= lim);
+
     return a[0] % n;
   }
+
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = randInt(i + 1);
-      [a[i], a[j]] = [a[j], a[i]];
+      [a[i],a[j]] = [a[j],a[i]];
     }
+
     return a;
   }
 
@@ -131,186 +390,369 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   }
 
   function restart() {
-    if (fingers.size >= needed()) { phase = 'counting'; startAt = performance.now(); }
-    else phase = 'idle';
+    if (fingers.size >= needed()) {
+      phase = 'counting';
+      startAt = performance.now();
+    } else {
+      phase = 'idle';
+    }
+
     update();
   }
 
   function choose() {
     const list = shuffle([...fingers.values()]);
-    list.forEach((f, i) => {
-      if (mode === 'winner') f.win = i < amount.winner;
-      if (mode === 'teams') { f.team = i % amount.teams; f.color = TEAM_COLORS[f.team]; }
-      if (mode === 'order') f.rank = i + 1;
+
+    list.forEach((f,i) => {
+      if (mode === 'winner') {
+        f.win = i < amount.winner;
+      }
+
+      if (mode === 'teams') {
+        f.team = i % amount.teams;
+        f.color = TEAM_COLORS[f.team];
+      }
+
+      if (mode === 'order') {
+        f.rank = i + 1;
+      }
     });
+
     phase = 'result';
     resultAt = performance.now();
     update();
   }
 
   function update() {
-    document.body.classList.toggle('playing', fingers.size > 0);
+    document.body.classList.toggle(
+      'playing',
+      fingers.size > 0
+    );
+
     let text = '';
+
     if (fingers.size && phase === 'idle') {
       const miss = needed() - fingers.size;
-      text = miss === 1 ? 'Noch 1 Finger' : 'Noch ' + miss + ' Finger';
+
+      text = miss === 1
+        ? 'Noch 1 Finger'
+        : 'Noch ' + miss + ' Finger';
+
     } else if (phase === 'result') {
       if (mode === 'teams') text = 'Teams stehen';
       else if (mode === 'order') text = 'Reihenfolge steht';
       else if (amount.winner > 1) text = 'Ausgelost';
     }
-    if (phase !== 'counting') statusEl.textContent = text;
+
+    if (phase !== 'counting') {
+      statusEl.textContent = text;
+    }
   }
 
   function point(e) {
     const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+
+    return {
+      x:e.clientX-r.left,
+      y:e.clientY-r.top
+    };
   }
 
   function freeColor() {
-    const used = new Set([...fingers.values()].map(f => f.color));
-    return COLORS.find(c => !used.has(c)) || COLORS[fingers.size % COLORS.length];
+    const used = new Set(
+      [...fingers.values()].map(f => f.color)
+    );
+
+    return COLORS.find(c => !used.has(c)) ||
+      COLORS[fingers.size % COLORS.length];
   }
 
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault();
+
     const mouse = e.pointerType === 'mouse';
     const p = point(e);
+
     if (phase === 'result') {
-      if (!mouse && [...fingers.values()].some(f => f.down)) return;
+      if (
+        !mouse &&
+        [...fingers.values()].some(f => f.down)
+      ) return;
+
       reset();
+
       if (mouse) return;
     }
+
     if (mouse) {
-      /* Computer: Klick setzt einen Finger, Klick darauf entfernt ihn */
-      for (const [id, f] of fingers) {
-        if (Math.hypot(f.x - p.x, f.y - p.y) < 70) { fingers.delete(id); restart(); return; }
+      // Computer: Klick setzt einen Finger,
+      // Klick darauf entfernt ihn
+      for (const [id,f] of fingers) {
+        if (Math.hypot(f.x-p.x,f.y-p.y) < 70) {
+          fingers.delete(id);
+          restart();
+          return;
+        }
       }
     }
+
     const id = mouse ? 'm' + (++mouseId) : e.pointerId;
-    fingers.set(id, { ...p, color: freeColor(), born: performance.now(), down: !mouse });
-    if (!mouse) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+
+    fingers.set(id, {
+      ...p,
+      color:freeColor(),
+      born:performance.now(),
+      down:!mouse
+    });
+
+    if (!mouse) {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch(err) {}
+    }
+
     restart();
   });
 
   canvas.addEventListener('pointermove', e => {
     const f = fingers.get(e.pointerId);
-    if (f && e.pointerType !== 'mouse' && f.down) Object.assign(f, point(e));
+
+    if (f && e.pointerType !== 'mouse' && f.down) {
+      Object.assign(f,point(e));
+    }
   });
 
   function lift(e) {
     if (e.pointerType === 'mouse') return;
+
     const f = fingers.get(e.pointerId);
+
     if (!f) return;
+
     if (phase === 'result') {
       f.down = false;
-      if (![...fingers.values()].some(x => x.down)) resetTimer = setTimeout(reset, LINGER);
+
+      if (
+        ![...fingers.values()].some(x => x.down)
+      ) {
+        resetTimer = setTimeout(reset,LINGER);
+      }
+
     } else {
       fingers.delete(e.pointerId);
       restart();
     }
   }
-  canvas.addEventListener('pointerup', lift);
-  canvas.addEventListener('pointercancel', lift);
 
-  /* iOS: kein Scrollen, Zoomen oder Lupe beim Halten */
-  for (const type of ['touchstart', 'touchmove', 'touchend']) {
-    canvas.addEventListener(type, e => e.preventDefault(), { passive: false });
+  canvas.addEventListener('pointerup',lift);
+  canvas.addEventListener('pointercancel',lift);
+
+  // iOS: kein Scrollen, Zoomen oder Lupe beim Halten
+  for (const type of [
+    'touchstart',
+    'touchmove',
+    'touchend'
+  ]) {
+    canvas.addEventListener(type,e => {
+      e.preventDefault();
+    },{passive:false});
   }
-  document.addEventListener('gesturestart', e => e.preventDefault());
-  document.addEventListener('contextmenu', e => e.preventDefault());
 
   let W = 0, H = 0;
+
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     const r = canvas.getBoundingClientRect();
-    W = r.width; H = r.height;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    W = r.width;
+    H = r.height;
+
+    canvas.width = Math.round(W*dpr);
+    canvas.height = Math.round(H*dpr);
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
   }
-  addEventListener('resize', resize);
+
+  addEventListener('resize',resize);
   resize();
 
-  const ease = t => 1 - Math.pow(1 - t, 3);
+  const ease = t => 1-Math.pow(1-t,3);
 
-  function circle(x, y, r, fill, stroke, width) {
+  function circle(x,y,r,fill,stroke,width) {
     ctx.beginPath();
-    ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+    ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);
+
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
   }
 
-  /* Beschriftung über dem Finger, am oberen Rand darunter */
-  function label(f, text, size, color) {
-    const y = f.y - 140 > 60 ? f.y - 120 : f.y + 130;
-    ctx.font = '800 ' + size + 'px ui-rounded, system-ui, sans-serif';
+  function label(f,text,size,color) {
+    const y = f.y-140 > 60
+      ? f.y-120
+      : f.y+130;
+
+    ctx.font =
+      '800 ' + size + 'px ui-rounded, system-ui, sans-serif';
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const half = ctx.measureText(text).width / 2 + 12;
+
+    const half = ctx.measureText(text).width/2+12;
+
     ctx.fillStyle = color;
-    ctx.fillText(text, Math.min(W - half, Math.max(half, f.x)), y);
+
+    ctx.fillText(
+      text,
+      Math.min(W-half,Math.max(half,f.x)),
+      y
+    );
   }
 
   function frame(now) {
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0,0,W,H);
 
     if (phase === 'counting') {
-      const left = HOLD - (now - startAt);
-      if (left <= 0) choose();
-      else {
-        const text = 'Stillhalten … ' + Math.ceil(left / 1000);
-        if (statusEl.textContent !== text) statusEl.textContent = text;
+      const left = HOLD-(now-startAt);
+
+      if (left <= 0) {
+        choose();
+      } else {
+        const text =
+          'Stillhalten … ' + Math.ceil(left/1000);
+
+        if (statusEl.textContent !== text) {
+          statusEl.textContent = text;
+        }
       }
     }
 
-    const solo = phase === 'result' && mode === 'winner' && amount.winner === 1;
-    const reveal = calm ? 1 : ease(Math.min(1, (now - resultAt) / 600));
+    const solo =
+      phase === 'result' &&
+      mode === 'winner' &&
+      amount.winner === 1;
+
+    const reveal = calm
+      ? 1
+      : ease(Math.min(1,(now-resultAt)/600));
 
     if (solo) {
       const w = [...fingers.values()].find(f => f.win);
-      const far = Math.hypot(W, H);
-      const hole = far + (96 - far) * reveal;
+      const far = Math.hypot(W,H);
+      const hole = far+(96-far)*reveal;
+
       ctx.beginPath();
-      ctx.rect(0, 0, W, H);
-      ctx.arc(w.x, w.y, hole, 0, Math.PI * 2);
+      ctx.rect(0,0,W,H);
+      ctx.arc(w.x,w.y,hole,0,Math.PI*2);
       ctx.fillStyle = w.color;
       ctx.fill('evenodd');
-      circle(w.x, w.y, 60, w.color);
-      if (reveal > .6) label(w, 'Du bist’s!', 44, '#17142e');
+
+      circle(w.x,w.y,60,w.color);
+
+      if (reveal > .6) {
+        label(w,'Du bist’s!',44,'#17142e');
+      }
+
     } else {
       for (const f of fingers.values()) {
-        const pop = calm ? 1 : ease(Math.min(1, (now - f.born) / 220));
-        const pulse = calm || phase === 'result' ? 0 : Math.sin((now - f.born) / 180) * 3;
-        const loser = phase === 'result' && mode === 'winner' && !f.win;
-        const big = phase === 'result' && mode === 'winner' && f.win ? 1 + .25 * reveal : 1;
-        ctx.globalAlpha = loser ? 1 - .85 * reveal : 1;
-        circle(f.x, f.y, 52 * pop * big, f.color);
-        circle(f.x, f.y, (70 + pulse) * pop * big, null, f.color, 8);
+        const pop = calm
+          ? 1
+          : ease(Math.min(1,(now-f.born)/220));
+
+        const pulse =
+          calm || phase === 'result'
+            ? 0
+            : Math.sin((now-f.born)/180)*3;
+
+        const loser =
+          phase === 'result' &&
+          mode === 'winner' &&
+          !f.win;
+
+        const big =
+          phase === 'result' &&
+          mode === 'winner' &&
+          f.win
+            ? 1+.25*reveal
+            : 1;
+
+        ctx.globalAlpha =
+          loser ? 1-.85*reveal : 1;
+
+        circle(
+          f.x,
+          f.y,
+          52*pop*big,
+          f.color
+        );
+
+        circle(
+          f.x,
+          f.y,
+          (70+pulse)*pop*big,
+          null,
+          f.color,
+          8
+        );
+
         if (phase === 'counting') {
           ctx.beginPath();
-          ctx.arc(f.x, f.y, 84, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, (now - startAt) / HOLD));
+
+          ctx.arc(
+            f.x,
+            f.y,
+            84,
+            -Math.PI/2,
+            -Math.PI/2+Math.PI*2*
+              Math.min(1,(now-startAt)/HOLD)
+          );
+
           ctx.strokeStyle = '#f6f3ff';
           ctx.lineWidth = 5;
           ctx.stroke();
         }
+
         if (phase === 'result') {
-          if (mode === 'order') label(f, f.rank + '.', 52, f.color);
-          if (mode === 'teams') label(f, 'Team ' + (f.team + 1), 32, f.color);
-          if (mode === 'winner' && f.win) label(f, 'Gewinner', 32, f.color);
+          if (mode === 'order') {
+            label(f,f.rank+'.',52,f.color);
+          }
+
+          if (mode === 'teams') {
+            label(f,'Team '+(f.team+1),32,f.color);
+          }
+
+          if (mode === 'winner' && f.win) {
+            label(f,'Gewinner',32,f.color);
+          }
         }
+
         ctx.globalAlpha = 1;
       }
     }
-    statusEl.style.color = solo ? '#17142e' : '';
+
+    statusEl.style.color =
+      solo ? '#17142e' : '';
+
     requestAnimationFrame(frame);
   }
 
   if (matchMedia('(pointer: fine)').matches) {
-    document.getElementById('note').textContent = 'Am Computer: Klick auf mehrere Stellen, um Finger zu simulieren.';
+    document.getElementById('note').textContent =
+      'Am Computer: Klick auf mehrere Stellen, um Finger zu simulieren.';
   }
+
   renderDock();
   requestAnimationFrame(frame);
+
 })();
 </script>
+
 </body>
 </html>
