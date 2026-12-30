@@ -1,1 +1,1 @@
-# chooser
+# add this link https://msamo38.github.io/chooser/ to your home screen.
