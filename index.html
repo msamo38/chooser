@@ -62,6 +62,46 @@ body{
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
 
+.language-picker{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,0px) + 14px);
+  right:max(14px,env(safe-area-inset-right,0px));
+  z-index:10;
+  display:flex;
+  gap:3px;
+  padding:4px;
+  border:1px solid rgba(246,243,255,.12);
+  border-radius:999px;
+  background:rgba(38,33,80,.72);
+  box-shadow:0 8px 28px rgba(8,7,24,.18);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  pointer-events:auto;
+}
+
+.language-picker button{
+  width:42px;
+  height:34px;
+  padding:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.04em;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+
+.language-picker button:active{
+  transform:scale(.92);
+}
+
+.language-picker button[aria-pressed="true"]{
+  background:var(--ink);
+  color:var(--bg);
+  box-shadow:0 4px 14px rgba(246,243,255,.18);
+}
+
 .intro{
   top:26%;
   transition:opacity .2s;
@@ -95,6 +135,7 @@ body{
   font-size:28px;
   font-weight:800;
   font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 18px rgba(246,243,255,.18);
 }
 
 .dock{
@@ -125,9 +166,13 @@ button:focus-visible{
   display:flex;
   gap:4px;
   padding:4px;
-  background:var(--panel);
+  border:1px solid rgba(246,243,255,.08);
+  background:rgba(38,33,80,.88);
   border-radius:999px;
   max-width:100%;
+  box-shadow:0 10px 30px rgba(8,7,24,.22);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
 }
 
 .modes button{
@@ -136,11 +181,18 @@ button:focus-visible{
   border-radius:999px;
   font-size:15px;
   font-weight:800;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
 }
 
 .modes button[aria-pressed="true"]{
   background:var(--ink);
   color:var(--bg);
+  box-shadow:0 4px 16px rgba(246,243,255,.16);
+}
+
+.modes button:active,
+.stepper button:active{
+  transform:scale(.94);
 }
 
 .stepper{
@@ -158,6 +210,8 @@ button:focus-visible{
   background:var(--panel);
   font-size:24px;
   line-height:1;
+  box-shadow:0 6px 18px rgba(8,7,24,.16);
+  transition:transform .18s ease,opacity .18s ease;
 }
 
 .stepper button:disabled{
@@ -188,11 +242,16 @@ button:focus-visible{
 
 <body>
 
+<div class="language-picker" role="group" aria-label="Sprache">
+  <button type="button" data-language="de" aria-pressed="true">DE</button>
+  <button type="button" data-language="en" aria-pressed="false">EN</button>
+</div>
+
 <canvas id="stage" aria-label="Spielfeld: Finger auflegen"></canvas>
 
 <div class="overlay intro">
-  <h1>Finger drauf!</h1>
-  <p>Jede Person legt einen Finger aufs Display und hält still.</p>
+  <h1 id="intro-title">Finger drauf!</h1>
+  <p id="intro-text">Jede Person legt einen Finger aufs Display und hält still.</p>
   <small id="note">Ein iPhone erkennt bis zu 5 Finger gleichzeitig.</small>
 </div>
 
@@ -225,6 +284,61 @@ button:focus-visible{
     '#ff5d73','#3db8ff','#3ddc97','#ffc43d'
   ];
 
+  const I18N = {
+    de:{
+      canvas:'Spielfeld: Finger auflegen',
+      language:'Sprache',
+      modes:'Modus',
+      fewer:'Weniger',
+      more:'Mehr',
+      winner:'Gewinner',
+      winners:'Gewinner',
+      teams:'Teams',
+      order:'Reihenfolge',
+      introTitle:'Finger drauf!',
+      introText:'Jede Person legt einen Finger aufs Display und hält still.',
+      notePhone:'Ein iPhone erkennt bis zu 5 Finger gleichzeitig.',
+      noteMouse:'Am Computer: Klick auf mehrere Stellen, um Finger zu simulieren.',
+      still:'Stillhalten',
+      oneFinger:'Noch 1 Finger',
+      fingers:'Noch {{n}} Finger',
+      teamsReady:'Teams stehen',
+      orderReady:'Reihenfolge steht',
+      chosen:'Ausgelost',
+      winnerLabel:'Gewinner',
+      winnerSolo:'Du bist’s!',
+      team:'Team {{n}}',
+      winningCount:'{{n}} Gewinner',
+      teamCount:'{{n}} Teams'
+    },
+    en:{
+      canvas:'Playing field: Place fingers',
+      language:'Language',
+      modes:'Mode',
+      fewer:'Fewer',
+      more:'More',
+      winner:'Winner',
+      winners:'Winners',
+      teams:'Teams',
+      order:'Order',
+      introTitle:'Hands down!',
+      introText:'Everyone places one finger on the screen and holds still.',
+      notePhone:'An iPhone can recognize up to 5 fingers at once.',
+      noteMouse:'On a computer: Click multiple spots to simulate fingers.',
+      still:'Hold still',
+      oneFinger:'1 finger left',
+      fingers:'{{n}} fingers left',
+      teamsReady:'Teams are set',
+      orderReady:'Order is set',
+      chosen:'Chosen',
+      winnerLabel:'Winner',
+      winnerSolo:'You win!',
+      team:'Team {{n}}',
+      winningCount:'{{n}} Winners',
+      teamCount:'{{n}} Teams'
+    }
+  };
+
   const HOLD = 3000, LINGER = 3000;
   const LIMITS = {
     winner:[1,4],
@@ -242,6 +356,7 @@ button:focus-visible{
 
   let mode = 'winner';
   const amount = {winner:1,teams:2};
+  let language = 'de';
 
   let phase = 'idle',
       startAt = 0,
@@ -282,6 +397,10 @@ button:focus-visible{
       localStorage.getItem('chooser') || '{}'
     );
 
+    if (['de','en'].includes(s.language)) {
+      language = s.language;
+    }
+
     if (['winner','teams','order'].includes(s.mode)) {
       mode = s.mode;
     }
@@ -304,6 +423,62 @@ button:focus-visible{
   }
 
   function renderDock() {
+    const t = I18N[language];
+
+    document.documentElement.lang = language;
+
+    document.querySelectorAll('[data-language]').forEach(b => {
+      b.setAttribute(
+        'aria-pressed',
+        b.dataset.language === language
+      );
+    });
+
+    document.querySelector('.language-picker').setAttribute(
+      'aria-label',
+      t.language
+    );
+
+    document.querySelector('.modes').setAttribute(
+      'aria-label',
+      t.modes
+    );
+
+    document.getElementById('stage').setAttribute(
+      'aria-label',
+      t.canvas
+    );
+
+    document.getElementById('minus').setAttribute(
+      'aria-label',
+      t.fewer
+    );
+
+    document.getElementById('plus').setAttribute(
+      'aria-label',
+      t.more
+    );
+
+    document.getElementById('intro-title').textContent =
+      t.introTitle;
+    document.getElementById('intro-text').textContent =
+      t.introText;
+
+    document.getElementById('note').textContent =
+      matchMedia('(pointer: fine)').matches
+        ? t.noteMouse
+        : t.notePhone;
+
+    const modeNames = {
+      winner:t.winner,
+      teams:t.teams,
+      order:t.order
+    };
+
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.textContent = modeNames[b.dataset.mode];
+    });
+
     document.querySelectorAll('[data-mode]').forEach(b => {
       b.setAttribute(
         'aria-pressed',
@@ -320,7 +495,9 @@ button:focus-visible{
       const n = amount[mode];
 
       document.getElementById('amount').textContent =
-        mode === 'teams' ? n + ' Teams' : n + ' Gewinner';
+        mode === 'teams'
+          ? t.teamCount.replace('{{n}}',n)
+          : t.winningCount.replace('{{n}}',n);
 
       document.getElementById('minus').disabled =
         n <= LIMITS[mode][0];
@@ -332,7 +509,7 @@ button:focus-visible{
     try {
       localStorage.setItem(
         'chooser',
-        JSON.stringify({mode,...amount})
+        JSON.stringify({mode,language,...amount})
       );
     } catch(e) {}
   }
@@ -341,6 +518,14 @@ button:focus-visible{
     b.addEventListener('click', () => {
       mode = b.dataset.mode;
       renderDock();
+    });
+  });
+
+  document.querySelectorAll('[data-language]').forEach(b => {
+    b.addEventListener('click', () => {
+      language = b.dataset.language;
+      renderDock();
+      update();
     });
   });
 
@@ -424,6 +609,8 @@ button:focus-visible{
   }
 
   function update() {
+    const t = I18N[language];
+
     document.body.classList.toggle(
       'playing',
       fingers.size > 0
@@ -435,13 +622,13 @@ button:focus-visible{
       const miss = needed() - fingers.size;
 
       text = miss === 1
-        ? 'Noch 1 Finger'
-        : 'Noch ' + miss + ' Finger';
+        ? t.oneFinger
+        : t.fingers.replace('{{n}}',miss);
 
     } else if (phase === 'result') {
-      if (mode === 'teams') text = 'Teams stehen';
-      else if (mode === 'order') text = 'Reihenfolge steht';
-      else if (amount.winner > 1) text = 'Ausgelost';
+      if (mode === 'teams') text = t.teamsReady;
+      else if (mode === 'order') text = t.orderReady;
+      else if (amount.winner > 1) text = t.chosen;
     }
 
     if (phase !== 'counting') {
@@ -583,8 +770,12 @@ button:focus-visible{
     ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);
 
     if (fill) {
+      ctx.save();
+      ctx.shadowColor = fill;
+      ctx.shadowBlur = 18;
       ctx.fillStyle = fill;
       ctx.fill();
+      ctx.restore();
     }
 
     if (stroke) {
@@ -625,8 +816,9 @@ button:focus-visible{
       if (left <= 0) {
         choose();
       } else {
+        const t = I18N[language];
         const text =
-          'Stillhalten … ' + Math.ceil(left/1000);
+          t.still + ' … ' + Math.ceil(left/1000);
 
         if (statusEl.textContent !== text) {
           statusEl.textContent = text;
@@ -657,7 +849,22 @@ button:focus-visible{
       circle(w.x,w.y,60,w.color);
 
       if (reveal > .6) {
-        label(w,'Du bist’s!',44,'#17142e');
+        label(w,I18N[language].winnerSolo,44,'#17142e');
+
+        for (let i=0;i<16;i++) {
+          const angle = i/16*Math.PI*2;
+          const radius = 92+18*Math.sin((now-resultAt)/300+i);
+          ctx.save();
+          ctx.globalAlpha = .45*(reveal-.6)/.4;
+          ctx.fillStyle = i%2 ? '#f6f3ff' : w.color;
+          circle(
+            w.x+Math.cos(angle)*radius,
+            w.y+Math.sin(angle)*radius,
+            3+i%3,
+            ctx.fillStyle
+          );
+          ctx.restore();
+        }
       }
 
     } else {
@@ -725,11 +932,16 @@ button:focus-visible{
           }
 
           if (mode === 'teams') {
-            label(f,'Team '+(f.team+1),32,f.color);
+            label(
+              f,
+              I18N[language].team.replace('{{n}}',f.team+1),
+              32,
+              f.color
+            );
           }
 
           if (mode === 'winner' && f.win) {
-            label(f,'Gewinner',32,f.color);
+            label(f,I18N[language].winnerLabel,32,f.color);
           }
         }
 
@@ -741,11 +953,6 @@ button:focus-visible{
       solo ? '#17142e' : '';
 
     requestAnimationFrame(frame);
-  }
-
-  if (matchMedia('(pointer: fine)').matches) {
-    document.getElementById('note').textContent =
-      'Am Computer: Klick auf mehrere Stellen, um Finger zu simulieren.';
   }
 
   renderDock();
